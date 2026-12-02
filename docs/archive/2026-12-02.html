@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPG Europe Daily Intelligence</title>
+    <style>
+        :root {
+            --bg-primary: #f4f6f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --brand-primary: #002e6e; /* Professional Corporate Navy */
+            --accent: #0284c7;
+            --border: #e2e8f0;
+            --tag-bg: #f8fafc;
+            --highlight: #fef08a; /* Soft highlighter yellow */
+        }
+        body {
+            background-color: var(--bg-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        .navbar {
+            background-color: var(--brand-primary);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-bottom: 5px solid var(--accent);
+        }
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .navbar h1 { margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+        .navbar p { margin: 0.35rem 0 0 0; color: #93c5fd; font-size: 1rem; opacity: 0.9; }
+        .meta-badge {
+            background: rgba(255,255,255,0.08);
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.15);
+            text-align: right;
+        }
+        .main-layout {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+        /* Executive Summary Box Styling */
+        .synthesis-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+            border-left: 6px solid var(--brand-primary);
+            border-radius: 12px;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #d0e7ff;
+        }
+        .synthesis-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brand-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .synthesis-list { margin: 0; padding-left: 1.25rem; }
+        .synthesis-list li { margin-bottom: 0.75rem; font-size: 0.95rem; color: #334155; }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--brand-primary);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.75rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.07);
+        }
+        .card-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.3rem 0.65rem;
+            border-radius: 4px;
+            background: var(--tag-bg);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        /* Color-Coded Impact Indicators */
+        .tag-ma { background: #fee2e2; color: #991b1b; }
+        .tag-launch { background: #dcfce7; color: #166534; }
+        .tag-reg { background: #fef3c7; color: #92400e; }
+        .tag-strat { background: #e0f2fe; color: #075985; }
+        .tag-priority { background: var(--brand-primary); color: white; }
+        
+        .card h3 {
+            margin: 0 0 0.85rem 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .card h3 a { color: var(--text-main); text-decoration: none; }
+        .card h3 a:hover { color: var(--accent); }
+        
+        .card p {
+            color: #475569;
+            font-size: 0.925rem;
+            margin: 0 0 1.5rem 0;
+            flex-grow: 1;
+        }
+        .card-footer {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Highlighter Implementation */
+        .highlight-brand {
+            background-color: var(--highlight);
+            color: inherit;
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        .no-data {
+            color: var(--text-muted);
+            font-style: italic;
+            grid-column: 1 / -1;
+            padding: 3rem;
+            text-align: center;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 2px dashed var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="navbar-container">
+        <div>
+            <h1>CPG Europe Daily Intelligence</h1>
+            <p>Portfolio & Competitor Intelligence Portal</p>
+        </div>
+        <div class="meta-badge">
+            Intel Edition: 02 December 2026<br>
+            Data Refresh: 02 Dec 2026 22:53 UTC
+        </div>
+    </div>
+</div>
+
+<div class="main-layout">
+
+    <!-- EXECUTIVE SYNTHESIS MATRICES -->
+    <div class="synthesis-container">
+        <div class="synthesis-title">🎯 Macro Executive Summary & Portfolio Shifts</div>
+        <ul class="synthesis-list">
+            <li><strong>High-Profile Competitive Activity:</strong> Core industry movements detected today from primary tracked peer portfolios: <strong>Coca-Cola, Arla, Mars</strong>.</li>
+            <li><strong>Category Distribution Trend:</strong> Structural tracking indicates an emphasis on <strong>General FMCG</strong> profiles, signaling accelerated regional development.</li>
+            <li><strong>Geographic Hub Focus:</strong> Regional concentration patterns pinpoint elevated regulatory, strategic, or rollout tracking targeting the <strong>United Kingdom</strong> marketplace.</li>
+        </ul>
+    </div>
+
+    <!-- HIGH PRIORITY STRATEGIC INTEL -->
+    <section>
+        <div class="section-title">⚡ High-Priority Competitive Threats & Top Stories</div>
+        <div class="grid">
+
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">United Kingdom</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/retail/tesco-own-brand-products-lead-two-categories-in-uk-brand-trust-study-327456" target="_blank">Tesco Own-Brand Products Lead Two Categories In UK Brand Trust Study</a></h3>
+                    <p>Tesco’s own-brand products have been named among the UK’s most trusted brands in the 2027 BrandSpark UK Trust Study.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-reg">Regulatory Change</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/private-label/aldi-suisse-to-consolidate-organic-range-under-new-banner-327221" target="_blank">Aldi Suisse To Consolidate Organic Range Under New Banner</a></h3>
+                    <p>Aldi Suisse plans to integrate its Swiss-origin and organic food range under the Saveurs Suisses banner.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/private-label/aldi-sud-reports-progress-on-animal-welfare-for-own-brand-meat-327141" target="_blank">Aldi Süd Reports Progress On Animal Welfare For Own-Brand Meat</a></h3>
+                    <p>Aldi Süd has reported progress in its aim to source more products from farms with higher animal welfare standards.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">France</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/private-label/lidl-france-debuts-optisana-private-label-dietary-supplement-range-326918" target="_blank">Lidl France Debuts Optisana Private-Label Dietary Supplement Range</a></h3>
+                    <p>Rolled out in 800+ stores – roughly half of Lidl’s French network – the line features 41 products priced between €1.99 and €5.2...</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-launch">Product Launch</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/private-label/tesco-ireland-introduces-protein-and-fibre-rich-wholesum-meals-325596" target="_blank">Tesco Ireland Introduces Protein- And Fibre-Rich ‘Wholesum’ Meals</a></h3>
+                    <p>Tesco Ireland is launching a new range of nutrient-dense ready meals, responding to changing consumer habits.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/features/bel-groups-cecile-beliot-zind-on-the-role-of-retailers-in-shaping-a-healthier-planet-294521" target="_blank"><mark class="highlight-brand">Bel group</mark>’s Cécile Beliot-Zind On The Role Of Retailers In Shaping A Healthier Planet</a></h3>
+                    <p>Cécile Beliot-Zind, chief executive of <mark class="highlight-brand">Bel group</mark>, tells Rose Costello that retailers are key to achieving a healthier planet.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">Dairy & Yogurt</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/features/arlas-sustainable-ambition-peter-giortz-carlsen-talks-to-esm-273949" target="_blank"><mark class="highlight-brand">Arla</mark>'s Sustainable Ambition – Peter Giørtz-Carlsen Talks To ESM</a></h3>
+                    <p>Sustainability and profitability should go hand in hand, as Peter Giørtz-Carlsen, chief commercial officer at dairy giant <mark class="highlight-brand">Arla</mark>, explains.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/features/building-value-and-values-danones-pablo-perversi-and-ayla-ziz-talk-to-esm-273935" target="_blank">Building Value And Values – <mark class="highlight-brand">Danone</mark>’s Pablo Perversi And Ayla Ziz Talk To ESM</a></h3>
+                    <p>ESM’s Stephen Wynne-Jones meets Pablo Perversi, President Europe <mark class="highlight-brand">Danone</mark>, and Ayla Ziz, SVP Sales, Customer & Commercial Europe <mark class="highlight-brand">Danone</mark>.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-ma">M&A Activity</span>
+                        <span class="tag">United Kingdom</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/a-brands/marlboro-maker-altria-explores-takeover-of-uks-imperial-brands-327016" target="_blank">Marlboro Maker Altria Explores Takeover Of UK's Imperial Brands</a></h3>
+                    <p>Altria is weighing an all-cash bid for Imperial Brands and is in talks over part of its business, as Japan Tobacco reportedly eyes a bid too.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">United Kingdom</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/a-brands/colmans-sale-could-address-unilever-mccormick-deal-concerns-uk-watchdog-says-326853" target="_blank">Colman's Sale Could Address <mark class="highlight-brand">Unilever</mark>-McCormick Deal Concerns, UK Watchdog Says</a></h3>
+                    <p>UK's competition regulator said the proposed sale of <mark class="highlight-brand">Unilever</mark>'s Colman's brand could potentially address its concerns over McCormick's...</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/a-brands/coca-cola-names-bristol-myers-executive-david-elkins-as-finance-chief-326814" target="_blank"><mark class="highlight-brand">Coca-cola</mark> Names Bristol Myers Executive David Elkins As Finance Chief</a></h3>
+                    <p><mark class="highlight-brand">Coca-cola</mark> has announced that David Elkins would become its finance chief in April 2027, succeeding longtime CFO John Murphy.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--brand-primary);">
+                <div>
+                    <div class="card-tags">
+                        <span class="tag tag-priority">Alert</span>
+                        <span class="tag tag-strat">Market Update</span>
+                        <span class="tag">Europe</span>
+                        <span class="tag">General FMCG</span>
+                    </div>
+                    <h3><a href="https://www.esmmagazine.com/a-brands/mars-appoints-carlos-andres-luna-president-of-mars-science-diagnostics-326768" target="_blank"><mark class="highlight-brand">Mars</mark> Appoints Carlos Andres-Luna President Of <mark class="highlight-brand">Mars</mark> Science & Diagnostics</a></h3>
+                    <p><mark class="highlight-brand">Mars</mark> has appointed Carlos Andres-Luna as its new global president of <mark class="highlight-brand">Mars</mark> Science & Diagnostics - a division within its Petcare business.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Source: ESM Magazine</span>
+                    <span>⏱️ 1 min read</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GEOGRAPHIC SUB-MARKETS -->
+    <section>
+        <div class="section-title">📍 Regional Market Activity</div>
+
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">United Kingdom Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/bm-and-home-bargains-best-placed-to-win-poundlands-shoppers-says-globaldata-327382" target="_blank">B&M And Home Bargains Best Placed To Win Poundland’s Shoppers, Says GlobalData</a></h3>
+                        <p>Business intelligence firm GlobalData analyst names two UK retailers poised to gain the most from Poundland’s collapse.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/supply-chain/waitrose-signs-regen-compact-to-support-regenerative-farming-327364" target="_blank">Waitrose Signs Regen Compact To Support Regenerative Farming</a></h3>
+                        <p>UK retailer Waitrose & Partners has signed the Regen Compact, a global initiative to support regenerative agriculture.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/uk-food-price-inflation-exceeds-three-month-average-study-finds-327267" target="_blank">UK Food Price Inflation Exceeds Three-Month Average, Study Finds</a></h3>
+                        <p>Food price inflation in the UK rose to 3.3% in November, exceeding the three-month average of 2.9%, according to BRC-NIQ shop price monitor.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/supply-chain/co-op-in-uk-trials-bespoke-zero-emission-truck-from-daf-327277" target="_blank">Co-op In UK Trials Bespoke Zero-Emission Truck From DAF</a></h3>
+                        <p>British retailer Co-op has taken delivery of a purpose-built zero-emission electric vehicle from DAF Trucks.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/drinks/uk-raises-concerns-with-india-over-high-scotch-tariffs-india-commerce-secretary-says-326712" target="_blank">UK Raises Concerns With India Over High Scotch Tariffs, India Commerce Secretary Says</a></h3>
+                        <p>The UK government has raised concerns with India over high bulk Scotch tariffs imposed by New Delhi.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-reg">Regulatory Change</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/drinks/india-to-charge-bulk-scotch-imports-162-5-duty-and-tax-amid-uk-pact-standoff-326482" target="_blank">India To Charge Bulk Scotch Imports 162.5% Duty And Tax Amid UK Pact Standoff</a></h3>
+                        <p>Amid a raging dispute over the India-UK trade pact, India is now imposing an effective duty of 162.5% on bulk Scotch imports.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">France Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/a-brands/loreal-not-interested-in-taking-over-all-of-galderma-says-cfo-327399" target="_blank">L'Oréal Not Interested In Taking Over All Of Galderma, Says CFO</a></h3>
+                        <p>French cosmetics group L'Oréal is not interested in taking full ownership of Galderma, finance chief Christophe Babule said.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-launch">Product Launch</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/technology/auchan-launches-ai-trial-to-support-retail-operations-in-france-327272" target="_blank">Auchan Launches AI Trial To Support Retail Operations In France</a></h3>
+                        <p>Auchan Retail is trialling AI-powered technology in store operations in partnership with Accenture and Vusion.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/drinks/france-lifts-wine-output-forecast-despite-historically-weak-crop-325566" target="_blank">France Lifts Wine Output Forecast Despite Historically Weak Crop</a></h3>
+                        <p>France raised this year's wine production forecast after yields proved better than expected in several major regions.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/supply-chain/french-sugar-beet-crop-to-fall-by-a-third-in-catastrophic-season-growers-say-327392" target="_blank">French Sugar Beet Crop To Fall By A Third In 'Catastrophic' Season, Growers Say</a></h3>
+                        <p>France’s sugar beet crop is forecast to fall 33% to 24.4 million tonnes in 2026/27, following reduced sowings, summer heatwaves and drought.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/supply-chain/french-sugar-groups-offer-drought-hit-farmers-aid-to-secure-plantings-327125" target="_blank">French Sugar Groups Offer Drought-Hit Farmers Aid To Secure Plantings</a></h3>
+                        <p>Summary unavailable.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://news.google.com/rss/articles/CBMisAFBVV95cUxQWTJuOUtVeUl3WFc1Um0xRWoweTktcUZxOFhPNjhsTDJhSFlITHRrWFJQT2xESDJSVFBYSWJlUzhtRVdIZXZYYzJKdngzVWVnbVlBS3lQY3BZaGNzNWIyMXFzYVd3OTB6d2l0ZGVJZzBBMmx1ODQ5Rml3YW05aVQwSHZ3bFhmS2VON2ZtS2gzU1dkUlFFSkZvWXg4WmZ4Z1NURkc3VHh2V2h1UlJNYWRGQQ?oc=5" target="_blank">Portable SD Card Market in France: Size, Trends and Forecast to 2035 - IndexBox</a></h3>
+                        <p>Portable SD Card Market in France: Size, Trends and Forecast to 2035&nbsp;&nbsp;IndexBox</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: "France FMCG when:1d" - Google News</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">Germany Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-reg">Regulatory Change</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/german-fb-associations-condemn-new-tax-on-sugary-drinks-4-327310" target="_blank">German F&B Associations Condemn New Tax On Sugary Drinks</a></h3>
+                        <p>Deutscher Brauer-Bund (the German Brewers Federation) has issued a joint statement alongside seven other food and beverage associations condemning the Germ...</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/german-retail-sector-expects-e1bn-in-additional-st-nicholas-day-turnover-hde-326857" target="_blank">German Retail Sector Expects €1bn In Additional St Nicholas Day Turnover - HDE</a></h3>
+                        <p>The retail sector in Germany expects to generate more than €1 billion in additional sales for this year’s St Nicholas Day, HDE says.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/supply-chain/kaufland-to-acquire-ponnath-meat-production-site-in-nuremberg-327076" target="_blank">Kaufland To Acquire Ponnath Meat Production Site In Nuremberg</a></h3>
+                        <p>Meat-processing division Kaufland Fleischwaren has agreed to acquire German meat producer Ponnath’s production site in Nuremberg.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Corporate Strategy</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/technology/german-online-retailers-optimistic-about-ai-and-future-growth-ehi-326774" target="_blank">German Online Retailers Optimistic About AI And Future Growth – EHI</a></h3>
+                        <p>Online retailers in Germany are optimistic about the future and expect increased use of AI, according to the EHI Retail Institute.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://news.google.com/rss/articles/CBMivAFBVV95cUxORE9Bem9yd2xCTzVBeF9KSnNMSl95b2lLdWdYUFJyTF85VXo5Ykp2SzFkaTh1c2tCaGk4TGhVd3N4UHBHNU0wbjBnOXFtWmxJa29HMDNPS1YwWDBmUzJZRXduWlhyQ0dwX2FSUWVWblRvNklpLUFleHZJOHBPaGNWMUJnVzVWSWNaZDFlZU9Rb3FORF85bl8tajZWQXhkc21yMzhSMkd2UWFSbE1Wa2VOUjZ1U21YNkFNbU1MMw?oc=5" target="_blank">Germany's import prices rise 12.2% in October 2026 - Fibre2Fashion</a></h3>
+                        <p>Germany's import prices rise 12.2% in October 2026&nbsp;&nbsp;Fibre2Fashion</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: "Germany FMCG when:1d" - Google News</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://news.google.com/rss/articles/CBMid0FVX3lxTE5DQzQ1YmZGb2VSbG1jQ21QMHFWdzlaMDZ6bmZmTzU5V3k5U1VFeTBDVlZlUk5XM2dBenEyWkxqT1gxM2xHRXgyZF9oaW16TGlWZXJsUjRHUjh2T0JLaDVUUmQ1NWdWWHA1S0Z5enU0ejU0VlM4NUtv?oc=5" target="_blank">Ford ends century of car production in Germany with loss of 2,300 jobs - PressReader</a></h3>
+                        <p>Ford ends century of car production in Germany with loss of 2,300 jobs&nbsp;&nbsp;PressReader</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: "Germany FMCG when:1d" - Google News</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">Netherlands Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Corporate Strategy</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/dutch-retail-turnover-rises-3-2-in-october-driven-by-non-food-growth-cbs-327275" target="_blank">Dutch Retail Turnover Rises 3.2% In October, Driven By Non-Food Growth - CBS</a></h3>
+                        <p>The Dutch retail sector recorded turnover and sales volume growth in October 2026 compared with a year earlier - Statistics Netherlands (CBS).</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/ahold-delhaizes-wouter-kolk-talks-to-esm-as-he-departs-the-dutch-retailer-273866" target="_blank">Ahold Delhaize's Wouter Kolk Talks To ESM As He Departs The Dutch Retailer</a></h3>
+                        <p>ESM catches up with Wouter Kolk as he steps down from the role of CEO of Ahold Delhaize Europe & Indonesia.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/packaging-design/netherlands-to-expand-deposit-scheme-to-all-plastic-drink-bottles-327087" target="_blank">Netherlands To Expand Deposit Scheme To All Plastic Drink Bottles</a></h3>
+                        <p>The Netherlands will expand its deposit return scheme to cover all plastic beverage bottles up to three litres from January 2028.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">Italy Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-launch">Product Launch</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/bennets-teddy-kit-teaches-kids-how-to-reuse-leftover-bread-327238" target="_blank">Bennet’s Teddy Kit Teaches Kids How To Reuse Leftover Bread</a></h3>
+                        <p>Italian supermarket chain Bennet has launched a free kit to help children learn how to turn stale bread into tasty teddy bear-shaped loaves.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">Dairy & Yogurt</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/fresh-produce/falling-milk-prices-impact-centrale-del-latte-ditalias-9m-results-325924" target="_blank">Falling Milk Prices Impact Centrale del Latte d’Italia's 9M Results</a></h3>
+                        <p>Italy's Centrale del Latte d’Italia (CLI) has reported a decline in revenue and profitability in the nine months ended 30 September.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/drinks/proseccos-heroic-vines-offer-a-test-case-in-climate-resilience-327042" target="_blank">Prosecco's 'Heroic' Vines Offer A Test Case In Climate Resilience</a></h3>
+                        <p>Italy's Conegliano Valdobbiadene region, home to some of the most exclusive Prosecco wines, is emerging as a test case for climate adaptation.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">Spain Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxQNEZRQ2MwV1dIZFd3MjZTQXhwbVdEemUyellQb0xBM0o1Sk1WX3ZuYVlYVEFuSC1COGEzSVVsUW9iVnhGeFFJb1lONUxFLW91LUFOODlFSm9RcTJ6cTlQRzFTTlVJV1pabDlMU2FIZ1htdjNaWjZzTUhWRWI1ZW5ROEJyZkEzbmdKaTNGMTVocw?oc=5" target="_blank">Technosys Wins Orders for Spain and Sweden - Wisevoter</a></h3>
+                        <p>Technosys Wins Orders for Spain and Sweden&nbsp;&nbsp;Wisevoter</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: "UK FMCG when:1d" - Google News</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://news.google.com/rss/articles/CBMieEFVX3lxTFBWMlpXU0RCN01wVmFkbk5sekxGTDVRLUVsdWN6b19QNXBpaFJ2WlNMbDVtOEtlbi1kZjRoMUpCMy1aSG1HSXQzOVI1S3VsUEgza3JVNHp1X2sxcEU5bUp4UFRXY2JUQUlPT0d3WDNESllqS3lLUENncg?oc=5" target="_blank">So why has Spanish disruptor Vintae bought a Rioja dinosaur? - The Buyer</a></h3>
+                        <p>So why has Spanish disruptor Vintae bought a Rioja dinosaur?&nbsp;&nbsp;The Buyer</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: "Spain FMCG when:1d" - Google News</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+        <h3 style="margin: 2rem 0 1rem 0; font-size: 1.25rem; color: var(--brand-primary); font-weight:700;">Greece Market Updates</h3>
+        <div class="grid" style="margin-bottom: 2.5rem;">
+    
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/retail/greek-supermarkets-invest-e3-8bn-over-10-years-as-profit-margins-tighten-327232" target="_blank">Greek Supermarkets Invest €3.8bn Over 10 Years, As Profit Margins Tighten</a></h3>
+                        <p>Greece’s food retail sector has invested €3.8 billion over ten years while grappling with rising costs and slim profit margins.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tags">
+                            <span class="tag tag-strat">Market Update</span>
+                            <span class="tag">General FMCG</span>
+                        </div>
+                        <h3><a href="https://www.esmmagazine.com/packaging-design/greece-rolls-out-deposit-return-system-for-beverage-containers-326869" target="_blank">Greece Rolls Out Deposit Return System For Beverage Containers</a></h3>
+                        <p>Greece is introducing a national deposit return system for the collection and recycling of plastic bottles and aluminium cans.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>Source: ESM Magazine</span>
+                        <span>⏱️ 1 min read</span>
+                    </div>
+                </div></div>
+    </section>
+</div>
+
+</body>
+</html>
